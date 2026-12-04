@@ -3,6 +3,7 @@ import {isPreact, isReactNative, isReactNativeWeb} from '../../is.macro'
 import {
   validatePropTypes,
   useLatestRef,
+  useIsomorphicLayoutEffect,
   callAllEventHandlers,
   handleRefs,
   normalizeArrowKey,
@@ -11,7 +12,6 @@ import {
   isDropdownStateEqual,
   getItemAndIndex,
   getInitialValue,
-  useIsInitialMount,
   useA11yMessageStatus,
   dropdownDefaultStateValues,
   useElementIds,
@@ -52,6 +52,7 @@ function useCombobox<Item>(
   }
   const {
     items,
+    itemToKey,
     isItemDisabled,
     scrollIntoView,
     environment,
@@ -71,12 +72,15 @@ function useCombobox<Item>(
   const itemsRef = useRef<Record<string, HTMLElement>>({})
   const inputRef = useRef<HTMLInputElement | null>(null)
   const toggleButtonRef = useRef<HTMLElement | null>(null)
-  const isInitialMount = useIsInitialMount()
 
   // prevent id re-generation between renders.
   const elementIds = useElementIds(props)
-  // used to keep track of how many items we had on previous cycle.
-  const previousResultCountRef = useRef<number>()
+  const previousItemsRef = useRef<Item[] | undefined>(items)
+  const previousHighlightedIndexRef = useRef<number>(highlightedIndex)
+  const lastHighlightedItemRef = useRef<{
+    key: unknown
+    index: number
+  } | null>(null)
   /**
    * Ref to read `state` in handlers to preserve referential identity.
    * Only to be used in handlers and effects.
@@ -119,9 +123,64 @@ function useCombobox<Item>(
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  useEffect(() => {
-    if (!isInitialMount) {
-      previousResultCountRef.current = items.length
+  useIsomorphicLayoutEffect(() => {
+    const previousItems = previousItemsRef.current
+    const previousHighlightedIndex = previousHighlightedIndexRef.current
+    const hasItemsReferenceChanged = previousItems !== items
+    let didItemsChange = false
+    let previousItemKey: unknown
+    let calibrationAnchorIndex = previousHighlightedIndex
+
+    if (hasItemsReferenceChanged) {
+      const previousItemKeys = (previousItems ?? []).map(item =>
+        itemToKey(item),
+      )
+      const nextItemKeys = items.map(item => itemToKey(item))
+
+      didItemsChange =
+        previousItemKeys.length !== nextItemKeys.length ||
+        nextItemKeys.some(
+          (itemKey, index) => !Object.is(itemKey, previousItemKeys[index]),
+        )
+      previousItemKey =
+        previousHighlightedIndex >= 0
+          ? previousItemKeys[previousHighlightedIndex]
+          : undefined
+
+      const lastHighlightedItem = lastHighlightedItemRef.current
+      if (lastHighlightedItem) {
+        previousItemKey = lastHighlightedItem.key
+        calibrationAnchorIndex = lastHighlightedItem.index
+      }
+    }
+
+    if (isOpen && didItemsChange) {
+      dispatch({
+        type: stateChangeTypes.ItemsChange,
+        previousItemKey,
+        previousHighlightedIndex: calibrationAnchorIndex,
+      })
+    }
+
+    previousItemsRef.current = items
+    previousHighlightedIndexRef.current = highlightedIndex
+
+    if (
+      !didItemsChange &&
+      highlightedIndex >= 0 &&
+      highlightedIndex < items.length
+    ) {
+      const highlightedItem = items[highlightedIndex]
+
+      if (
+        highlightedItem !== undefined &&
+        !isItemDisabled(highlightedItem, highlightedIndex)
+      ) {
+        lastHighlightedItemRef.current = {
+          key: itemToKey(highlightedItem),
+          index: highlightedIndex,
+        }
+      }
     }
   })
 

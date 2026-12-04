@@ -98,4 +98,38 @@ describe('getChangesOnSelection', () => {
       selectedItem: 'b',
     })
   })
+
+  test('should not select an out-of-bounds highlighted index', () => {
+    expect(
+      getChangesOnSelection(
+        items,
+        itemToString,
+        defaultIsOpen,
+        defaultHighlightedIndex,
+        5,
+        true,
+        () => false,
+      ),
+    ).toEqual({
+      isOpen: false,
+      highlightedIndex: -1,
+    })
+  })
+
+  test('should not select a disabled highlighted index', () => {
+    expect(
+      getChangesOnSelection(
+        items,
+        itemToString,
+        defaultIsOpen,
+        defaultHighlightedIndex,
+        2,
+        true,
+        (_item, index) => index === 2,
+      ),
+    ).toEqual({
+      isOpen: false,
+      highlightedIndex: -1,
+    })
+  })
 })

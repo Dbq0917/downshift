@@ -92,3 +92,7 @@ export const FunctionReset = productionEnum(
 export const ControlledPropUpdatedSelectedItem = productionEnum(
   '__controlled_prop_updated_selected_item__',
 ) as UseComboboxStateChangeTypes.ControlledPropUpdatedSelectedItem
+
+export const ItemsChange = productionEnum(
+  '__items_change__',
+) as UseComboboxStateChangeTypes.ItemsChange

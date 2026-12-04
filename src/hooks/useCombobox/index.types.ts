@@ -36,6 +36,7 @@ export enum UseComboboxStateChangeTypes {
   FunctionSetInputValue = '__function_set_input_value__',
   FunctionReset = '__function_reset__',
   ControlledPropUpdatedSelectedItem = '__controlled_prop_updated_selected_item__',
+  ItemsChange = '__items_change__',
 }
 
 export type UseComboboxInputKeyDownArrowDownAction = {
@@ -119,6 +120,11 @@ export type UseComboboxControlledPropUpdatedSelectedItemAction = {
   type: UseComboboxStateChangeTypes.ControlledPropUpdatedSelectedItem
   inputValue: string
 }
+export type UseComboboxItemsChangeAction = {
+  type: UseComboboxStateChangeTypes.ItemsChange
+  previousItemKey?: unknown
+  previousHighlightedIndex: number
+}
 
 export type UseComboboxReducerAction<Item> =
   | UseComboboxInputKeyDownArrowDownAction
@@ -144,6 +150,7 @@ export type UseComboboxReducerAction<Item> =
   | UseComboboxFunctionSetInputValueAction
   | UseComboboxFunctionResetAction
   | UseComboboxControlledPropUpdatedSelectedItemAction
+  | UseComboboxItemsChangeAction
 
 export interface UseComboboxProps<Item> {
   items: Item[]
@@ -220,6 +227,8 @@ export interface UseComboboxDispatchAction<Item> {
   selectedItem?: Item | null
   selectItem?: boolean
   source?: 'outside'
+  previousItemKey?: unknown
+  previousHighlightedIndex?: number
 }
 
 export interface UseComboboxStateChange<Item> extends Partial<

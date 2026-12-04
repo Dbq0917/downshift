@@ -5,6 +5,8 @@ import {
   getDefaultHighlightedIndex,
   getChangesOnSelection,
   getHighlightedIndexOnOpen,
+  getCalibratedHighlightedIndex,
+  getSelectableHighlightedIndex,
 } from '../utils'
 import commonReducer from '../utils/reducer'
 import * as stateChangeTypes from './stateChangeTypes'
@@ -25,7 +27,12 @@ export default function downshiftUseComboboxReducer<Item>(
   let changes: Partial<UseComboboxState<Item>>
 
   switch (type) {
-    case stateChangeTypes.ItemClick:
+    case stateChangeTypes.ItemClick: {
+      const selectedIndex = getSelectableHighlightedIndex(
+        props.items,
+        action.index,
+        props.isItemDisabled,
+      )
       changes = {
         isOpen: getDefaultValue(
           props.defaultIsOpen,
@@ -36,11 +43,14 @@ export default function downshiftUseComboboxReducer<Item>(
           props.isItemDisabled,
           props.defaultHighlightedIndex,
         ),
-        selectedItem: props.items[action.index],
-        inputValue: props.itemToString(props.items[action.index] as Item),
+        ...(selectedIndex >= 0 && {
+          selectedItem: props.items[selectedIndex],
+          inputValue: props.itemToString(props.items[selectedIndex] as Item),
+        }),
       }
 
       break
+    }
     case stateChangeTypes.InputKeyDownArrowDown:
       if (state.isOpen) {
         changes = {
@@ -81,6 +91,7 @@ export default function downshiftUseComboboxReducer<Item>(
             props.defaultHighlightedIndex,
             state.highlightedIndex,
             true,
+            props.isItemDisabled,
           )
         } else {
           changes = {
@@ -117,6 +128,7 @@ export default function downshiftUseComboboxReducer<Item>(
         props.defaultHighlightedIndex,
         state.highlightedIndex,
         true,
+        props.isItemDisabled,
       )
 
       break
@@ -172,20 +184,25 @@ export default function downshiftUseComboboxReducer<Item>(
         ),
       }
       break
-    case stateChangeTypes.InputBlur:
+    case stateChangeTypes.InputBlur: {
+      const blurSelectedIndex = getSelectableHighlightedIndex(
+        props.items,
+        state.highlightedIndex,
+        props.isItemDisabled,
+      )
       changes = {
         isOpen: false,
         highlightedIndex: -1,
-        ...(state.highlightedIndex >= 0 &&
-          props.items.length &&
+        ...(blurSelectedIndex >= 0 &&
           action.selectItem && {
-            selectedItem: props.items[state.highlightedIndex],
+            selectedItem: props.items[blurSelectedIndex],
             inputValue: props.itemToString(
-              props.items[state.highlightedIndex] as Item,
+              props.items[blurSelectedIndex] as Item,
             ),
           }),
       }
       break
+    }
     case stateChangeTypes.InputChange:
       changes = {
         isOpen: true,
@@ -223,6 +240,17 @@ export default function downshiftUseComboboxReducer<Item>(
     case stateChangeTypes.ControlledPropUpdatedSelectedItem:
       changes = {
         inputValue: action.inputValue,
+      }
+      break
+    case stateChangeTypes.ItemsChange:
+      changes = {
+        highlightedIndex: getCalibratedHighlightedIndex({
+          items: props.items,
+          itemToKey: props.itemToKey,
+          isItemDisabled: props.isItemDisabled,
+          previousItemKey: action.previousItemKey,
+          previousHighlightedIndex: action.previousHighlightedIndex,
+        }),
       }
       break
     default:
