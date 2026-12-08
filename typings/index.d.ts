@@ -13,3 +13,6 @@ export * from '../dist/hooks/useMultipleSelection/index.types'
 
 // useTagGroup
 export * from '../dist/hooks/useTagGroup/index.types'
+
+// useItemWindow
+export * from '../dist/hooks/useItemWindow/index.types'

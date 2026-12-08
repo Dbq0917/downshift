@@ -48,6 +48,8 @@ list below.
 - [useCombobox][combobox-readme] for a combobox or autocomplete input.
 - [useTagGroup][tag-group-readme] for a tag group component. Also useful to
   build a multiple selection combobox or select component with tags.
+- [useItemWindow][item-window-readme] to cap the number of items kept on the
+  page when a dropdown or tag group is backed by a very large collection.
 
 The second solution is the `Downshift` component, which can also be used to
 create accessible combobox and select components, providing the logic in the
@@ -1518,6 +1520,8 @@ MIT
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox
 [tag-group-readme]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useTagGroup
+[item-window-readme]:
+  https://github.com/downshift-js/downshift/tree/master/src/hooks/useItemWindow
 [bundle-phobia-link]: https://bundlephobia.com/result?p=downshift@3.4.8
 [aria]: https://www.w3.org/TR/wai-aria-practices/
 [combobox-aria-example]:

@@ -29,6 +29,14 @@ For a `combobox/autocomplete` input check out [useCombobox][combobox-readme].
 For a `tag group` that could also be used to build a multiple selection `select`
 or a `combobox` with tags, check out [useTagGroup][tag-group-readme].
 
+### useItemWindow
+
+When a dropdown or tag group is backed by a very large collection, use
+[useItemWindow][item-window-readme] to keep at most a caller-provided number of
+items on the page. It composes with `useSelect`, `useCombobox`, `useTagGroup`
+and `useMultipleSelection` while keeping keyboard navigation instant and screen
+reader positions full-list based.
+
 ## Downshift Hooks API talk
 
 [Silviu](https://silviuaavram.com/) delivered a talk about using the Downshift
@@ -56,6 +64,8 @@ Next steps:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox
 [tag-group-readme]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useTagGroup
+[item-window-readme]:
+  https://github.com/downshift-js/downshift/tree/master/src/hooks/useItemWindow
 [migration-guide]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V7.md
 [axe-con]: https://www.deque.com/axe-con/
